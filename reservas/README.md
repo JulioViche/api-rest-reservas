@@ -22,6 +22,14 @@ Configuración por defecto (archivo `application.properties`):
 sh mvnw spring-boot:run
 ```
 
+## Documentación Swagger (OpenAPI 3.0)
+
+Una vez que la aplicación esté ejecutándose, accede a:
+
+**Swagger UI:** http://localhost:8080/swagger-ui.html
+
+**OpenAPI JSON:** http://localhost:8080/v3/api-docs
+
 ## Endpoints implementados
 
 ### Hoteles
@@ -80,3 +88,13 @@ sh mvnw spring-boot:run
 - `400 Bad Request` para body inválido
 - `404 Not Found` para recurso no existente
 - `500 Internal Server Error` para errores inesperados
+
+## Arquitectura
+
+### Paquetes
+- **controller**: Endpoints REST con anotaciones Swagger
+- **service**: Lógica de negocio
+- **model**: Entidades JPA
+- **repository**: Acceso a datos
+- **dto**: Objetos de transferencia de datos
+- **config**: Configuración de OpenAPI
