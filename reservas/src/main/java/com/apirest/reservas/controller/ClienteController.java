@@ -1,7 +1,7 @@
 package com.apirest.reservas.controller;
 
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -15,46 +15,45 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.apirest.reservas.model.Cliente;
-import com.apirest.reservas.repository.ClienteRepository;
+import com.apirest.reservas.service.ClienteService;
 
 @RestController
 @RequestMapping("/api/clientes")
 public class ClienteController {
 
     @Autowired
-    private ClienteRepository clienteRepository;
+    private ClienteService clienteService;
 
-    // Endpoint para obtener todos los clientes (GET /api/clientes)
     @GetMapping
     public List<Cliente> getAllClientes() {
-        return clienteRepository.findAll();
+        return clienteService.getAllClientes();
     }
 
-    // Endpoint para crear un nuevo cliente (POST /api/clientes)
+    @GetMapping("/{id}")
+    public ResponseEntity<?> getClienteById(@PathVariable Integer id) {
+        return clienteService.getClienteById(id)
+                .<ResponseEntity<?>>map(ResponseEntity::ok)
+                .orElseGet(() -> new ResponseEntity<>(Map.of("error", "Cliente no encontrado"), HttpStatus.NOT_FOUND));
+    }
+
     @PostMapping
-    public ResponseEntity<Cliente> createCliente(@RequestBody Cliente cliente) {
+    public ResponseEntity<?> createCliente(@RequestBody Cliente cliente) {
         try {
-            Cliente nuevoCliente = clienteRepository.save(cliente);
+            Cliente nuevoCliente = clienteService.createCliente(cliente);
             return new ResponseEntity<>(nuevoCliente, HttpStatus.CREATED);
-        } catch (Exception e) {
-            return new ResponseEntity<Cliente>(HttpStatus.BAD_REQUEST);
+        } catch (IllegalArgumentException e) {
+            return new ResponseEntity<>(Map.of("error", e.getMessage()), HttpStatus.BAD_REQUEST);
         }
     }
 
-    // Endpoint para actualizar un cliente (PUT /api/clientes/{id})
     @PutMapping("/{id}")
-    public ResponseEntity<Cliente> updateCliente(@PathVariable Integer id, @RequestBody Cliente clienteDetails) {
-        Optional<Cliente> clienteOptional = clienteRepository.findById(id);
-
-        if (clienteOptional.isPresent()) {
-            Cliente cliente = clienteOptional.get();
-            cliente.setNombre(clienteDetails.getNombre());
-            cliente.setEmail(clienteDetails.getEmail());
-            cliente.setTelefono(clienteDetails.getTelefono());
-            final Cliente updatedCliente = clienteRepository.save(cliente);
-            return new ResponseEntity<>(updatedCliente, HttpStatus.OK);
-        } else {
-            return new ResponseEntity<Cliente>(HttpStatus.NOT_FOUND);
+    public ResponseEntity<?> updateCliente(@PathVariable Integer id, @RequestBody Cliente clienteDetails) {
+        try {
+            return clienteService.updateCliente(id, clienteDetails)
+                    .<ResponseEntity<?>>map(cliente -> new ResponseEntity<>(cliente, HttpStatus.OK))
+                    .orElseGet(() -> new ResponseEntity<>(Map.of("error", "Cliente no encontrado"), HttpStatus.NOT_FOUND));
+        } catch (IllegalArgumentException e) {
+            return new ResponseEntity<>(Map.of("error", e.getMessage()), HttpStatus.BAD_REQUEST);
         }
     }
 }

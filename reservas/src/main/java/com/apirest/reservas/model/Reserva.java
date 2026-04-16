@@ -1,6 +1,6 @@
 package com.apirest.reservas.model;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -24,13 +24,13 @@ public class Reserva {
     private Integer id;
 
     @Column(name = "fecha_entrada", nullable = false)
-    private Date fecha_entrada;
+    private LocalDate fechaEntrada;
 
     @Column(name = "fecha_salida", nullable = false)
-    private Date fecha_salida;
+    private LocalDate fechaSalida;
 
     @Column(name = "num_huespedes", columnDefinition = "INT DEFAULT 1")
-    private Integer num_huespedes;
+    private Integer numHuespedes;
 
     @ManyToOne
     @JoinColumn(name = "hotel_id", nullable = false)
