@@ -30,6 +30,17 @@ public class ClienteController {
         return clienteRepository.findAll();
     }
 
+    // Endpoint para obtener un cliente por id (GET /api/clientes/{id})
+    @GetMapping("/{id}")
+    public ResponseEntity<Cliente> getClienteById(@PathVariable Integer id) {
+        Optional<Cliente> clienteOptional = clienteRepository.findById(id);
+        if (clienteOptional.isPresent()) {
+            return new ResponseEntity<>(clienteOptional.get(), HttpStatus.OK);
+        } else {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+    }
+
     // Endpoint para crear un nuevo cliente (POST /api/clientes)
     @PostMapping
     public ResponseEntity<Cliente> createCliente(@RequestBody Cliente cliente) {
